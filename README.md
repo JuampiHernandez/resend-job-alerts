@@ -22,3 +22,4 @@ Snapshots are saved only after a run with a successful send, or when there's not
 
 - Each board page is billed in Firecrawl credits at the listed price (5 Firecrawl credits per page in our test). The script follows pages up to `maxPagesPerCompany` (default 5), so a board with 787 roles took 4 pages.
 - Role data comes from public job boards: title, location and posting link.
+- An [idempotency key](https://resend.com/docs/dashboard/emails/idempotency-keys) is used when sending emails to ensure Resend doesn't send more than one email of the same content.
