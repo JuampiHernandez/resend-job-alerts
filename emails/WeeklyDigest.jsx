@@ -1,5 +1,5 @@
 import React from "react";
-import { Body, Container, Head, Heading, Hr, Html, Link, Preview, Section, Text } from "@react-email/components";
+import { Body, Container, Head, Heading, Hr, Html, Link, Preview, Section, Text } from "react-email";
 
 export default function WeeklyDigest({ week = "2026-11-16", sections = [] }) {
   const total = sections.reduce((n, s) => n + s.jobs.length + (s.more ?? 0), 0);
