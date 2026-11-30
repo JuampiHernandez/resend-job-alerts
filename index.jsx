@@ -2,13 +2,14 @@ import React from "react";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { render } from "@react-email/render";
 import { Resend } from "resend";
+import Firecrawl from "firecrawl";
 import WeeklyDigest from "./emails/WeeklyDigest.jsx";
 
 const config = JSON.parse(
   await readFile(new URL("./config.json", import.meta.url)),
 );
-const FIRECRAWL_API_KEY = process.env.FIRECRAWL_API_KEY;
-if (!FIRECRAWL_API_KEY) throw new Error("Set FIRECRAWL_API_KEY");
+if (!process.env.FIRECRAWL_API_KEY) throw new Error("Set FIRECRAWL_API_KEY");
+const firecrawl = new Firecrawl();
 
 const BOARDS = {
   ashby: {
@@ -30,42 +31,27 @@ const BOARDS = {
 async function fetchJobs(company) {
   const board = BOARDS[company.board];
   if (!board) {
-    throw new Error(`${company.name}: unknown board "${company.board}"`);
+    throw new Error(`unknown board "${company.board}"`);
   }
   const maxPages = config.maxPagesPerCompany ?? 5;
   const jobs = [];
   let credits = 0;
   let page = 1;
   while (page && page <= maxPages) {
-    const res = await fetch("https://api.firecrawl.dev/v2/scrape", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${FIRECRAWL_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        alexandria: {
-          provider: board.provider,
-          capability: board.capability,
-          options: {
-            [board.option]: company.slug,
-            page,
-            per_page: board.perPage,
-          },
+    const response = await firecrawl.scrape({
+      alexandria: {
+        provider: board.provider,
+        capability: board.capability,
+        options: {
+          [board.option]: company.slug,
+          page,
+          per_page: board.perPage,
         },
-      }),
+      },
     });
-    if (!res.ok) {
-      throw new Error(`${company.name}: [${res.status}] ${res.statusText} ${await res.text()}`);
-    }
-    const result = (await res.json())?.data?.alexandria?.[0];
-    if (!result) {
-      throw new Error(`${company.name}: unexpected response from Firecrawl`);
-    }
-    if (result.error) {
-      throw new Error(`${company.name}: ${result.error.message}`);
-    }
-    credits += result.creditsCost ?? 0;
+    credits += response.creditsCost;
+    const [result] = response.alexandria;
+    if (result.error) throw new Error(result.error.message);
     for (const job of result.data?.items ?? []) {
       jobs.push({
         id: String(job.id),
@@ -125,7 +111,7 @@ for (const company of config.companies) {
         more: Math.max(0, fresh.length - (config.maxPerCompany ?? 10)),
       });
   } catch (error) {
-    console.log(`Skipped ${error.message}`);
+    console.log(`Skipped ${company.name}: ${error.message}`);
     process.exitCode = 1;
   }
 }
