@@ -1,6 +1,6 @@
 import React from "react";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { render } from "@react-email/render";
+import { render } from "react-email";
 import { Resend } from "resend";
 import WeeklyDigest from "./emails/WeeklyDigest.jsx";
 
