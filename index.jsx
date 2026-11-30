@@ -1,5 +1,6 @@
 import React from "react";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { render } from "@react-email/render";
 import { Resend } from "resend";
 import WeeklyDigest from "./emails/WeeklyDigest.jsx";
@@ -133,7 +134,8 @@ console.log(`Firecrawl credits used: ${credits}`);
 
 const week = new Date().toISOString().slice(0, 10);
 const email = <WeeklyDigest week={week} sections={sections} />;
-await writeFile(new URL("./digest.html", import.meta.url), await render(email));
+const html = await render(email);
+await writeFile(new URL("./digest.html", import.meta.url), html);
 
 async function writeSnapshots(snapshots) {
   await Promise.all(
@@ -148,12 +150,15 @@ if (!sections.length) {
   await writeSnapshots(newSnapshots);
 } else if (process.env.RESEND_API_KEY) {
   const resend = new Resend(process.env.RESEND_API_KEY);
-  const { data, error } = await resend.emails.send({
-    from: config.from,
-    to: [config.to],
-    subject: "New roles this week",
-    react: email,
-  });
+  const { data, error } = await resend.emails.send(
+    {
+      from: config.from,
+      to: [config.to],
+      subject: "New roles this week",
+      html,
+    },
+    { idempotencyKey: createHash("sha256").update(html).digest("hex") },
+  );
   if (error) {
     console.error(`Resend error: ${error.message}`);
     process.exitCode = 1;
