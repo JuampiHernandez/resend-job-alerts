@@ -12,6 +12,10 @@ A weekly email with the new roles at the companies you follow. [Firecrawl Alexan
 
 Snapshots are saved only after a run with a successful send, or when there's nothing new. The first run lists every current match and later runs list only new matches and skip the send when there are none. Schedule it weekly with cron or any scheduler.
 
+## Preview email
+
+You can preview the email template by running `npm run email`. This uses the [React Email CLI](https://react.email/docs/cli) to start up a development server for previewing 
+
 ## Files
 
 - `index.jsx`: fetches the boards through Firecrawl Alexandria, compares with the last snapshot, renders and sends.

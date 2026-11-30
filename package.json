@@ -3,16 +3,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "tsx --env-file-if-exists=.env index.jsx"
+    "start": "tsx --env-file-if-exists=.env index.jsx",
+    "email": "email dev"
   },
   "dependencies": {
     "@react-email/components": "^1.0.12",
     "@react-email/render": "^2.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-email": "^6.11.17",
     "resend": "^6.39.0"
   },
   "devDependencies": {
+    "@react-email/ui": "^6.11.17",
     "tsx": "^4.23.15"
   }
 }
