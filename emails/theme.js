@@ -8,7 +8,7 @@ const colors = {
   "bg-4": "#F0F0F0",
   fg: "#332C2C",
   "fg-2": "#726A6A",
-  "fg-3": "#A2A9AA",
+  "fg-3": "#666E6F",
   stroke: "#F0F0F0",
   "button-border": "#E8E9E9",
 };
