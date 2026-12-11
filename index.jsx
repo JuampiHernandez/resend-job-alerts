@@ -1,7 +1,7 @@
 import React from "react";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { render } from "@react-email/render";
+import { render } from "react-email";
 import { Resend } from "resend";
 import Firecrawl from "firecrawl";
 import WeeklyDigest from "./emails/WeeklyDigest.jsx";
